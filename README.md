@@ -11,7 +11,7 @@ A modern, AI-powered personal portfolio website built with React and a custom RA
 - **Animated UI** — GSAP scroll animations and smooth transitions throughout
 - **Project Showcase** — Interactive showcase of all major projects
 - **Tech Stack Section** — Visual display of tools and technologies
-- **Contact Section** — Integrated with n8n workflow automation
+- **Contact Section** — EmailJS notifications and visitor confirmation emails
 - **Fully Responsive** — Mobile-first design with Tailwind CSS
 
 ---
@@ -201,7 +201,16 @@ Frontend will be live at `http://localhost:5173`
 |---|---|
 | Frontend | Vercel |
 | RAG Backend | Render |
-| Workflow Automation | n8n Cloud |
+| Contact Email | EmailJS |
+
+### Configure contact emails
+
+1. Create an EmailJS email service, then create two templates: a notification to `markpatel044@gmail.com` and a confirmation to `{{to_email}}`.
+2. In the notification template, use `{{from_name}}`, `{{from_email}}`, `{{reply_to}}`, `{{subject}}`, and `{{message}}`. Set `{{reply_to}}` as the reply-to address; keep the sender address configured to your verified EmailJS sender.
+3. In the confirmation template, use `{{to_name}}`, `{{subject}}`, and `{{message}}`. Suggested subject: `Thanks for reaching out`; body: `Hi {{to_name}}, thank you for contacting me. I've received your message and will get back to you as soon as I can. For your reference, here's the message you sent: {{message}}`.
+4. Copy `.env.example` to `.env.local` and fill in the EmailJS service ID, public key, and both template IDs. Add the same four variables to the Vercel project's environment settings for production.
+
+The EmailJS public key and IDs are used by the browser and are not private credentials. Restrict the EmailJS service to your portfolio domain and enable its available spam protection.
 
 For production, update the API URL in `AskAboutMe.jsx`:
 ```js

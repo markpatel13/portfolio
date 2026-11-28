@@ -19,22 +19,26 @@
 // export default Button
 import React from "react";
 
-const Button = ({ text, className = "", id }) => {
+const Button = ({ text, className = "", id, href }) => {
+  const handleClick = (e) => {
+    e.preventDefault();
+    const targetId = href || 'work';
+    const target = document.getElementById(targetId);
+
+    if (target) {
+      const offset = window.innerHeight * 0.15;
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <a 
-    onClick={(e)=>{
-      e.preventDefault();
-      const target = document.getElementById('counter')
-
-      if(target && id){
-        const offset = window.innerHeight * 0.15;
-
-        const top= target.getBoundingClientRect().top + window.scrollY - offset
-
-        window.scrollTo({top,behavior:'smooth'})
-      }
-    }}
-    id={id} className={`cta-wrapper ${className}`} href="#">
+    <a
+      onClick={handleClick}
+      id={id}
+      className={`cta-wrapper ${className}`}
+      href={`#${href || 'work'}`}
+    >
       <div className="cta-button">
         <span className="text">{text}</span>
       </div>

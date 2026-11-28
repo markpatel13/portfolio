@@ -1,13 +1,9 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import TitleHeader from "../TitleHeader";
 import Computer from "../Models/Computer";
-
-// ─── n8n Webhook ─────────────────────────────────────────
-// Add this to your .env:  VITE_N8N_WEBHOOK_URL=https://your-n8n-url/webhook/portfolio-contact
-const N8N_WEBHOOK_URL = import.meta.env.VITE_N8N_WEBHOOK_URL;
-// ─────────────────────────────────────────────────────────
+import { sendContactEmails } from "../../../emailfunc/sendContactEmails";
 
 /* ── Inline 3D Scene (was ContactExperience.jsx) ───────── */
 const ContactExperience = () => (
@@ -43,10 +39,15 @@ const ContactExperience = () => (
 
 /* ── Main Contact Section ───────────────────────────────── */
 const Contact = () => {
-  const formRef = useRef(null);
   const [loading, setLoading] = useState(false);
-  const [status, setStatus]   = useState("idle"); // idle | success | error
-  const [form, setForm]       = useState({ name: "", email: "", message: "" });
+  const [status, setStatus]   = useState("idle"); // idle | success | partial | error
+  const [statusMessage, setStatusMessage] = useState("");
+  const [form, setForm]       = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -57,28 +58,36 @@ const Contact = () => {
     e.preventDefault();
     setLoading(true);
     setStatus("idle");
+    setStatusMessage("");
 
     try {
-      const res = await fetch(N8N_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name:    form.name,
-          email:   form.email,
-          message: form.message,
-        }),
-      });
+      const result = await sendContactEmails(form);
+      setForm({ name: "", email: "", subject: "", message: "" });
 
-      if (!res.ok) throw new Error(`Webhook error: ${res.status}`);
-
-      setStatus("success");
-      setForm({ name: "", email: "", message: "" });
+      if (result.confirmationSent) {
+        setStatus("success");
+        setStatusMessage(
+          "Message sent! A confirmation email is on its way. I'll get back to you soon.",
+        );
+      } else {
+        console.error("EmailJS confirmation error:", result.confirmationError);
+        setStatus("partial");
+        setStatusMessage(
+          "Your message reached me, but I couldn't send the confirmation email. I'll get back to you soon.",
+        );
+      }
     } catch (error) {
-      console.error("n8n Webhook Error:", error);
+      console.error("EmailJS contact form error:", error);
       setStatus("error");
+      setStatusMessage(
+        "Something went wrong. Please try again or email markpatel044@gmail.com.",
+      );
     } finally {
       setLoading(false);
-      setTimeout(() => setStatus("idle"), 5000);
+      setTimeout(() => {
+        setStatus("idle");
+        setStatusMessage("");
+      }, 5000);
     }
   };
 
@@ -97,7 +106,6 @@ const Contact = () => {
           <div className="xl:col-span-5">
             <div className="flex-center card-border rounded-xl p-10">
               <form
-                ref={formRef}
                 onSubmit={handleSubmit}
                 className="w-full flex flex-col gap-7"
               >
@@ -129,6 +137,20 @@ const Contact = () => {
                   />
                 </div>
 
+                {/* Subject */}
+                <div>
+                  <label htmlFor="subject">Subject</label>
+                  <input
+                    type="text"
+                    id="subject"
+                    name="subject"
+                    value={form.subject}
+                    onChange={handleChange}
+                    placeholder="What would you like to discuss?"
+                    required
+                  />
+                </div>
+
                 {/* Message */}
                 <div>
                   <label htmlFor="message">Your Message</label>
@@ -144,24 +166,24 @@ const Contact = () => {
                 </div>
 
                 {/* Success / Error banners */}
-                {status === "success" && (
-                  <div className="w-full px-4 py-3 rounded-lg text-sm font-medium"
+                {(status === "success" || status === "partial") && (
+                  <div role="status" className="w-full px-4 py-3 rounded-lg text-sm font-medium"
                     style={{
                       background: "rgba(34,197,94,0.12)",
                       border: "1px solid rgba(34,197,94,0.35)",
                       color: "#4ade80",
                     }}>
-                    ✅ Message sent! I'll get back to you soon.
+                    ✅ {statusMessage}
                   </div>
                 )}
                 {status === "error" && (
-                  <div className="w-full px-4 py-3 rounded-lg text-sm font-medium"
+                  <div role="alert" className="w-full px-4 py-3 rounded-lg text-sm font-medium"
                     style={{
                       background: "rgba(239,68,68,0.12)",
                       border: "1px solid rgba(239,68,68,0.35)",
                       color: "#f87171",
                     }}>
-                    ❌ Something went wrong. Please try again.
+                    ❌ {statusMessage}
                   </div>
                 )}
 

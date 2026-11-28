@@ -1,24 +1,5 @@
-@import "tailwindcss";
-/*
-html,body {
-  width: 100vw;
-  background-color: black;
-  color: white;
-}
-
-@theme {
-  --color-white-50: #d9ecff;
-  --color-blue-200: #2d2d38;
-}
-
-//here we can store custom visual utitlies of your design any type so we can reuse them throughout the project
-@layer utilities {
-  .flex-center{
-    @apply flex justify-center items-center;  
-  }
-} */
-
 @import url("https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,200..900;1,200..900&display=swap");
+@import "tailwindcss";
 
 
 :root {
@@ -521,4 +502,244 @@ section {
     font-medium
     text-sm md:text-base
     transition-colors duration-300;
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   SECTION DOUBLE-BORDER FRAME
+   Blue double rounded-rectangle border around each section
+   ═══════════════════════════════════════════════════════ */
+.section-frame-outer {
+  margin: 16px 12px;
+  padding: 8px;
+  border: 1.5px solid rgba(100, 160, 255, 0.35);
+  border-radius: 24px;
+  transition: border-color 0.3s ease;
+}
+
+.section-frame-inner {
+  border: 1.5px solid rgba(100, 160, 255, 0.25);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .section-frame-outer {
+    margin: 20px 24px;
+    padding: 10px;
+    border-radius: 32px;
+  }
+  .section-frame-inner {
+    border-radius: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .section-frame-outer {
+    margin: 24px 40px;
+    padding: 12px;
+    border-radius: 40px;
+  }
+  .section-frame-inner {
+    border-radius: 32px;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   DARK / LIGHT MODE TOGGLE BUTTON
+   ═══════════════════════════════════════════════════════ */
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d9ecff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.08);
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   LIGHT MODE OVERRIDES
+   Applied when <html class="light-mode">
+   ═══════════════════════════════════════════════════════ */
+.light-mode,
+.light-mode body {
+  background-color: #f5f5f7;
+  color: #1c1c21;
+}
+
+/* Navbar */
+.light-mode .navbar.scrolled {
+  background: rgba(245, 245, 247, 0.92);
+  backdrop-filter: blur(12px);
+}
+
+.light-mode .navbar .logo {
+  color: #1c1c21;
+}
+
+.light-mode .navbar nav.desktop ul li {
+  color: #555;
+}
+
+.light-mode .navbar nav.desktop ul li span {
+  color: #555;
+}
+
+.light-mode .navbar nav.desktop ul li span:hover {
+  color: #111;
+}
+
+.light-mode .navbar nav.desktop ul li .underline {
+  background: #111;
+}
+
+.light-mode .navbar .contact-btn .inner {
+  background: #1c1c21;
+  color: white;
+}
+
+.light-mode .navbar .contact-btn .inner:hover {
+  background: #333;
+}
+
+.light-mode .navbar .contact-btn .inner span {
+  color: white;
+}
+
+/* Theme toggle in light mode */
+.light-mode .theme-toggle-btn {
+  border-color: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.05);
+  color: #333;
+}
+
+.light-mode .theme-toggle-btn:hover {
+  background: rgba(0, 0, 0, 0.1);
+  border-color: rgba(0, 0, 0, 0.25);
+}
+
+/* Text colors — general page text becomes dark */
+.light-mode .text-white-50 {
+  color: #555 !important;
+}
+
+.light-mode .text-white {
+  color: #1c1c21 !important;
+}
+
+.light-mode h1,
+.light-mode h2,
+.light-mode h3 {
+  color: #1c1c21;
+}
+
+/* ── KEEP TEXT WHITE INSIDE DARK-BACKGROUND ELEMENTS ── */
+
+/* Counter stat cards (bg-zinc-900) — text must stay white */
+.light-mode .bg-zinc-900 {
+  background-color: rgb(24 24 27) !important;
+}
+
+.light-mode .bg-zinc-900 .counter-number,
+.light-mode .bg-zinc-900 .text-white-50 {
+  color: #d9ecff !important;
+}
+
+/* Hero badge (dark pill with subtitle text) */
+.light-mode .hero-badge {
+  background: #282732 !important;
+}
+
+.light-mode .hero-badge p {
+  color: #d9ecff !important;
+}
+
+/* TitleHeader section badges — keep white text on dark bg */
+.light-mode .hero-badge p,
+.light-mode .hero-badge span {
+  color: #d9ecff !important;
+}
+
+/* Cards and backgrounds */
+.light-mode .card-border {
+  border-color: #ddd;
+  background: #ffffff;
+}
+
+.light-mode .bg-black-200,
+.light-mode .bg-black-100 {
+  background: #ffffff !important;
+}
+
+/* Section frame borders — slightly darker blue on light */
+.light-mode .section-frame-outer {
+  border-color: rgba(60, 120, 220, 0.3);
+}
+
+.light-mode .section-frame-inner {
+  border-color: rgba(60, 120, 220, 0.2);
+}
+
+/* Hero background image: reduce on light mode */
+.light-mode #hero .absolute img {
+  opacity: 0.07;
+}
+
+/* CTA button */
+.light-mode .cta-button {
+  background: #1c1c21;
+}
+
+.light-mode .cta-button .text {
+  color: #fff;
+}
+
+/* Form */
+.light-mode form input,
+.light-mode form textarea {
+  background: #f0f0f2;
+  color: #1c1c21;
+}
+
+.light-mode form label {
+  color: #555;
+}
+
+/* Footer */
+.light-mode .footer p {
+  color: #666;
+}
+
+.light-mode .footer .socials .icon {
+  border-color: #ddd;
+  background: #f0f0f2;
+}
+
+.light-mode .footer .socials .icon:hover {
+  background: #e0e0e2;
+}
+
+.light-mode .footer .socials .icon img {
+  filter: invert(0);
+}
+
+/* TechStack inline-style cards — keep text light inside dark cards */
+.light-mode [style*="background: rgb(20, 20, 20)"],
+.light-mode [style*="background:#141414"],
+.light-mode [style*='background: "#141414"'] {
+  color: #e0e0e0 !important;
 }
